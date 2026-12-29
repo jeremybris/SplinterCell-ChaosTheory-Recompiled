@@ -105,3 +105,7 @@ Do not run `tools\symbols.bat` again: the configs may have been completed by han
 
 - [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp), the recompiler and runtime in `sdk/`.
 - [Splinter Cell: Double Agent - XBE Recomp](https://github.com/TGP482/SCDoubleAgent-XBERecomp), a reference for the engine.
+
+## License
+
+[MIT](LICENSE). The recompiler and runtime in `sdk/` have their own [MIT license](sdk/LICENSE). Neither covers the game, which belongs to its owners.
