@@ -15,7 +15,11 @@ An unofficial native PC port of the original Xbox version of Tom Clancy's Splint
 
 The first start translates the game's code from your copy for your PC. This happens once, needs nothing installed and can take ten minutes or so. Saves, logs and settings are written beside the exe (`hdd`, `logs`, `settings.toml`).
 
-It needs 64-bit Windows 10 or later and a graphics card with support for Direct3D 12, Direct3D 11 or Vulkan 1.3. There is no Linux build yet. The zip carries a `recomplauncher.json` for [RecompLauncher](https://recomplauncher.com); it has not been tried in the launcher itself.
+It needs 64-bit Windows 10 or later and a graphics card with support for Direct3D 12, Direct3D 11 or Vulkan 1.3. There is no Linux build yet, and the Windows one is untested through Proton.
+
+### With RecompLauncher
+
+The zip has a `recomplauncher.json`, so [RecompLauncher](https://recomplauncher.com) can check your disc image, translate the game's code and show the settings on the game's page. Saves, settings and logs are then kept in `recompdata` in the game's folder. The steps it describes were run by hand as the launcher runs them, not in the launcher itself.
 
 ## The three programs
 
