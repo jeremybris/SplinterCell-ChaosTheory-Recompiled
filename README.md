@@ -1,4 +1,4 @@
-Play the entire campaign in split-screen co-op.
+NEW: Play the entire campaign in split-screen co-op.
 
 # Splinter Cell: Chaos Theory - XBE Recomp
 
