@@ -60,6 +60,8 @@ constexpr uint32_t kStages = 4;
 constexpr uint64_t kStaleFrames = 8;  // frames a target may go unused and still be read back
 constexpr uint32_t kQueries = 8192;  // occlusion queries in flight, several frames of counted draws
 constexpr uint32_t kNoQuery = ~0u;
+constexpr uint32_t kGuards = 4096;  // BeginGuard's queries a frame
+constexpr uint32_t kVendorIntel = 0x8086;
 constexpr auto kCacheIdle = std::chrono::seconds(10);  // after the last new pipeline the cache goes to disk
 constexpr VkFormat kSwapFormat = VK_FORMAT_B8G8R8A8_UNORM;
 constexpr VkFormat kDepthVk = VK_FORMAT_D32_SFLOAT_S8_UINT;  // kDepthFormat
@@ -619,6 +621,7 @@ private:
         Buffer ring;
         uint64_t used = 0;
         uint64_t value = 0;  // the timeline value its last submit signals
+        uint32_t guards = kGuards;  // of its guard queries, those to reset before they are used again
         VkSemaphore acquired = VK_NULL_HANDLE;
         Garbage garbage;
     };
@@ -744,6 +747,8 @@ private:
     // visibility tests
     bool CountsDraw(const State& s) const { return cap_.file || s.simple[kMCountEnable >> 2]; }
     uint32_t BeginCountedDraw(const State& s);
+    uint32_t BeginGuard();
+    uint32_t FirstGuard() const { return uint32_t(frame_ % kFrames) * kGuards; }
     void EndCountedDraw(const State& s, uint32_t query);
     float SamplesPerPixel() const;
     void DeliverReports();
@@ -937,6 +942,7 @@ private:
         std::vector<Query> queries;
     };
     VkQueryPool query_pool_ = VK_NULL_HANDLE;
+    VkQueryPool guard_pool_ = VK_NULL_HANDLE;  // BeginGuard's, null where it is not needed
     std::vector<uint64_t> query_value_ = std::vector<uint64_t>(kQueries);  // the submit that last ran each
     uint32_t query_next_ = 0;
     std::vector<Query> counted_;  // since the last ClearReport
@@ -1019,8 +1025,8 @@ bool VulkanBackend::Init(uint32_t width, uint32_t height) {
 #endif
     hdr_ = hdr_watch_.Update();
     if (!CreateSwapChain(w, h, app::Get().vsync, hdr_.on) && !minimized_) return false;
-    Begin();
     CreateQueries();
+    Begin();  // resets the guard queries
     CreateDummies();
     CreateSamplers();
     if (!InitUi()) return false;
@@ -1073,6 +1079,7 @@ VulkanBackend::~VulkanBackend() {
         }
         vkDestroySemaphore(device_, timeline_, nullptr);
         vkDestroyQueryPool(device_, query_pool_, nullptr);
+        vkDestroyQueryPool(device_, guard_pool_, nullptr);
         SavePipelineCache();
         vkDestroyPipelineCache(device_, pipeline_cache_, nullptr);
         TakeBuiltPipelines();
@@ -1391,6 +1398,9 @@ bool VulkanBackend::CreateFrames() {
 void VulkanBackend::CreateQueries() {
     VkQueryPoolCreateInfo qi{VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
     qi.queryType = VK_QUERY_TYPE_OCCLUSION;
+    qi.queryCount = kGuards * kFrames;
+    bool guards = props_.vendorID == kVendorIntel;
+    if (guards && vkCreateQueryPool(device_, &qi, nullptr, &guard_pool_) != VK_SUCCESS) guard_pool_ = VK_NULL_HANDLE;
     qi.queryCount = kQueries;
     if (vkCreateQueryPool(device_, &qi, nullptr, &query_pool_) == VK_SUCCESS) return;
     query_pool_ = VK_NULL_HANDLE;
@@ -1602,6 +1612,9 @@ void VulkanBackend::Begin() {
     bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     vkBeginCommandBuffer(CurrentFrame().upload, &bi);
     vkBeginCommandBuffer(CurrentFrame().cmd, &bi);
+    Frame& f = CurrentFrame();
+    if (guard_pool_ && f.guards) vkCmdResetQueryPool(f.upload, guard_pool_, FirstGuard(), f.guards);
+    f.guards = 0;
 }
 
 // the uploads, then the frame's commands; p: the frame goes to the swap chain image it acquired
@@ -3100,12 +3113,26 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
 
     // geometry, counted while the title runs a visibility test or F3 captures
     uint32_t query = BeginCountedDraw(s);
+    bool equal = k.zen && ReversedCmp(k.zfunc) == VK_COMPARE_OP_EQUAL;
+    uint32_t guard = equal && query == kNoQuery ? BeginGuard() : kNoQuery;
     DrawGeometry(a);
     EndCountedDraw(s, query);
+    if (guard != kNoQuery) vkCmdEndQuery(Cmd(), guard_pool_, guard);
     if (!hooks_) return;
     last_draw_ = {&a, &k};
     hooks_->Drawn(*this, s, pk);
     last_draw_ = {};
+}
+
+// Intel's driver (Arc B390) now and then drops whole 8x4 pixel tiles of EQUAL passes, a different few each frame: seen
+// as light blocks where the pass that darkens a surface is missing. Not on Direct3D, nor with an occlusion query around
+// each of the draws, so they get one that nobody reads. One query around several does not help
+uint32_t VulkanBackend::BeginGuard() {
+    Frame& f = CurrentFrame();
+    if (!guard_pool_ || f.guards == kGuards) return kNoQuery;
+    uint32_t guard = FirstGuard() + f.guards++;
+    vkCmdBeginQuery(Cmd(), guard_pool_, guard, precise_ ? VK_QUERY_CONTROL_PRECISE_BIT : 0);
+    return guard;
 }
 
 // a draw while the title counts visible pixels or F3 captures gets an occlusion query of its own, kNoQuery otherwise;
