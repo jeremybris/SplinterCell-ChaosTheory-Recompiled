@@ -13,7 +13,7 @@ An unofficial native PC port of the original Xbox version of Tom Clancy's Splint
 2. Put your disc image (`.iso`) of the USA, Europe release in the `assets` folder, or the extracted files with `default.xbe`, `sc3.xbe` and `sc3_adv.xbe`.
 3. Run `SplinterCellCT.exe`.
 
-The first start translates the game's code from your copy for your PC. This happens once, needs nothing installed and takes a few minutes. Saves, logs and settings are written beside the exe (`hdd`, `logs`, `settings.toml`).
+The first start translates the game's code from your copy for your PC. This happens once, needs nothing installed and can take ten minutes or so. Saves, logs and settings are written beside the exe (`hdd`, `logs`, `settings.toml`).
 
 It needs 64-bit Windows 10 or later and a graphics card with support for Direct3D 12, Direct3D 11 or Vulkan 1.3. There is no Linux build yet. The zip carries a `recomplauncher.json` for [RecompLauncher](https://recomplauncher.com); it has not been tried in the launcher itself.
 
