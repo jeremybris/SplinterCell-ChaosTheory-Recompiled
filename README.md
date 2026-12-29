@@ -47,7 +47,7 @@ Tested on Windows with scripted input:
 
 Not tested yet: split screen in later missions, at computers and at a mission's end, co-op beyond the start of training, Versus matches, later missions, a real controller, keyboard and mouse by hand, sound by ear, Linux.
 
-Widescreen: the campaign and Versus show the world in 16:9, with more to see at the sides and the HUD in its own shape. Menus, briefings and movies stay 4:3 with bars at the sides, except the ones Versus and the OPSAT lay over the world. WIDESCREEN on the F10 panel, under RESOLUTION: AUTO goes by the shape of the window, OFF shows the whole game in 4:3.
+Widescreen: the campaign and Versus show the world in 16:9, with more to see at the sides and the HUD in its own shape, moved out to the sides of the picture. The crosshair and messages in the middle stay there. Menus, briefings and movies stay 4:3 with bars at the sides, except the ones Versus and the OPSAT lay over the world. WIDESCREEN on the F10 panel, under RESOLUTION: AUTO goes by the shape of the window, OFF shows the whole game in 4:3.
 
 The logos film, the rating and title pictures at the start and the opening film after the title screen are skipped. Every other film plays as before.
 

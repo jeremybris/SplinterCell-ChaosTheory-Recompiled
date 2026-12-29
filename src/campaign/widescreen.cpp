@@ -1,8 +1,6 @@
 // 16:9 in the campaign and co-op. The game widens its view of the world by itself when the console has a widescreen TV,
 // but works that out once and keeps it, and it stretches everything else.
 #include <bit>
-#include <utility>
-#include <vector>
 
 #include "app/app.h"
 #include "common/wide.h"
@@ -87,28 +85,4 @@ X86_EXTERN_FUNC(__imp__sub_0021506A);
 X86_FUNC(sub_0021506A) {
     if (R32(ctx.ecx + 0x20) && R32(ctx.ecx + 0x18) == 5) wide::Tiles(R32(ctx.ecx + 0xB4), R32(ctx.ecx + 0xB8));
     __imp__sub_0021506A(ctx, base);
-}
-
-// The HUD and its text: a batch of sprites goes out. this: +12C the sprites, +130 their number. A sprite is 48 bytes: x and
-// y of its middle, its width and height in pixels, its place on the texture, its colour. The batch may be drawn again,
-// so it is put back.
-X86_EXTERN_FUNC(__imp__sub_00279430);
-X86_FUNC(sub_00279430) {
-    constexpr uint32_t kSprite = 48, kMost = 4096;
-    const uint32_t sprites = R32(ctx.ecx + 0x12C), count = R32(ctx.ecx + 0x130);
-    if (!sprites || !count || count > kMost || !wide::Frame()) return __imp__sub_00279430(ctx, base);
-    std::vector<std::pair<uint32_t, uint32_t>> kept(count);
-    for (uint32_t i = 0; i < count; i++) {
-        const uint32_t at = sprites + i * kSprite;
-        kept[i] = {R32(at), R32(at + 8)};
-        float x = std::bit_cast<float>(kept[i].first), width = std::bit_cast<float>(kept[i].second);
-        wide::Sprite(x, width);
-        W32(at, std::bit_cast<uint32_t>(x));
-        W32(at + 8, std::bit_cast<uint32_t>(width));
-    }
-    __imp__sub_00279430(ctx, base);
-    for (uint32_t i = 0; i < count; i++) {
-        W32(sprites + i * kSprite, kept[i].first);
-        W32(sprites + i * kSprite + 8, kept[i].second);
-    }
 }

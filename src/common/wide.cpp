@@ -3,6 +3,7 @@
 #include <atomic>
 #include <bit>
 #include <cmath>
+#include <unordered_map>
 
 #include "app/app.h"
 #include "kernel/kernel.h"
@@ -39,16 +40,32 @@ static float Squeeze(float x, float of) {  // of: a place on the same half of a 
     return middle + (x - middle) / wide::kWiden;
 }
 static float Squeeze(float x) { return Squeeze(x, x); }
-void wide::Tiles(uint32_t vertices, uint32_t count) {
+static float Keep(float x, int side) {  // its distance to a side
+    const float from = side < 0 ? 0 : kWidth;
+    return from + (x - from) / wide::kWiden;
+}
+void wide::Tiles(uint32_t vertices, uint32_t count, int side) {
     constexpr uint32_t kStride = 24;
     if (!vertices || !Frame()) return;
-    for (uint32_t at = vertices; count; count--, at += kStride)
-        kernel::W32(at, std::bit_cast<uint32_t>(Squeeze(std::bit_cast<float>(kernel::R32(at)))));
+    for (uint32_t at = vertices; count; count--, at += kStride) {
+        const float x = std::bit_cast<float>(kernel::R32(at));
+        kernel::W32(at, std::bit_cast<uint32_t>(side ? Keep(x, side) : Squeeze(x)));
+    }
 }
 
-void wide::Sprite(float& x, float& width) {
+void wide::Sprite(float& x, float& width, int side) {
     constexpr float kMiddle = kWidth / 2;
-    const float middle = kMiddle + x * kMiddle, left = Squeeze(middle - width / 2, middle), right = Squeeze(middle + width / 2, middle);
+    const float middle = kMiddle + x * kMiddle;
+    const float left = side ? Keep(middle - width / 2, side) : Squeeze(middle - width / 2, middle);
+    const float right = side ? Keep(middle + width / 2, side) : Squeeze(middle + width / 2, middle);
     x = ((left + right) / 2 - kMiddle) / kMiddle;
     width = right - left;
+}
+
+int wide::SideOf(uint32_t part, float middle, float width) {
+    static std::unordered_map<uint32_t, int> known;
+    const int side = width > kWidth / 3 ? 0 : middle < kWidth / 3 ? -1 : middle > kWidth * 2 / 3 ? 1 : 0;
+    const auto [found, fresh] = known.try_emplace(part, side);
+    if (!fresh && found->second != side) found->second = 0;
+    return found->second;
 }
