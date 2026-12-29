@@ -38,7 +38,8 @@
     ],
     "args": [
       "--game={input:game}"
-    ]
+    ],
+    "opens": "game"
   },
   "prepare": {
     "program": [
