@@ -102,7 +102,7 @@ The settings panel holds the display (resolution, widescreen, window or full scr
 - Campaign and co-op: RECOMP SETTINGS, the last row.
 - Versus: Y, named at the bottom of the page.
 
-The games run at 60 frames a second, their own clock's rate. Versus moves its world 30 times a second, as on the console. The campaign's menus do too; on the console they followed their background film's 30. MAX FRAME RATE at 120, 180 or 240 shows in-between pictures for a smoother view on a faster screen; other values above 60 made the campaign stutter and are read as 60.
+The games run at 60 frames a second, their own clock's rate. Versus moves its world 30 times a second, as on the console. The campaign's menus do too; on the console they followed their background film's 30. MAX FRAME RATE at 120, 180 or 240 shows in-between pictures for a smoother view on a faster screen, after a warning to confirm with OK; other values above 60 made the campaign stutter and are read as 60.
 
 A new monitor, display mode or resolution is used after X or Apply, the other settings at once.
 

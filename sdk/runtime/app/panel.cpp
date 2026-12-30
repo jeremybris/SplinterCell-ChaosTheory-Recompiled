@@ -35,6 +35,7 @@ Colors g_colors;
 std::vector<Tab> g_tabs;
 std::vector<Rows> g_game_rows;
 const char* g_hint = "";
+std::atomic<bool> g_warning{false};  // a frame rate above the title's own was picked: a pop-up holds the panel until OK
 
 // the settings page being read, and one of its rows stepped, in place of being drawn
 struct Reading {
@@ -285,6 +286,8 @@ void StepRenderer(Settings& s, int step) {
     s.renderer = kRenderers[i];
 }
 
+bool AboveOwnRate(uint32_t cap) { return kGame.max_fps && (!cap || cap > kGame.max_fps); }
+
 void Step(RowId id, int step, Settings& s) {
     if (bool* flag = ToggleFlag(s, id)) {
         *flag = !*flag;
@@ -295,10 +298,13 @@ void Step(RowId id, int step, Settings& s) {
             s.render_percent = uint32_t(StepRange(int(s.render_percent), kRenderMin, kRenderMax, kRenderStep, step));
             break;
         case RowId::ColourBlind: s.colour_blind = uint32_t(Wrap(int(s.colour_blind), step, 4)); break;
-        case RowId::MaxFps:
+        case RowId::MaxFps: {
+            const bool above = AboveOwnRate(s.fps_cap);
             do StepTable(kFpsCaps, s.fps_cap, step);
             while (!FpsCapAllowed(s.fps_cap));
+            if (!above && AboveOwnRate(s.fps_cap)) g_warning = true;
             break;
+        }
         case RowId::Msaa: StepTable(kMsaaValues, s.msaa, step); break;
         case RowId::Aniso: StepTable(kAnisoValues, s.aniso, step); break;
         case RowId::Renderer: StepRenderer(s, step); break;
@@ -507,7 +513,7 @@ const Tab* GameTab() { return g_page ? &g_tabs[size_t(g_page - 1)] : nullptr; }
 // one tab a page, as wide as they share the line; LB / RB, Q / E on the keyboard step them (ImGui drops its gamepad keys while no controller is plugged in)
 void DrawTabs() {
     int count = PageCount();
-    int step = ImGui::IsKeyPressed(ImGuiKey_E, false) - ImGui::IsKeyPressed(ImGuiKey_Q, false);
+    int step = g_warning ? 0 : ImGui::IsKeyPressed(ImGuiKey_E, false) - ImGui::IsKeyPressed(ImGuiKey_Q, false);
     if (step) g_page = Wrap(g_page, step, count);
     if (int asked = g_open_page.exchange(-1); asked >= 0) {
         step = 1;  // selects the tab below
@@ -567,7 +573,8 @@ void DrawButtons() {
 int PushColors() {
     const Colors& c = g_colors;
     const std::pair<ImGuiCol, ImVec4> colors[] = {
-        {ImGuiCol_WindowBg, c.background}, {ImGuiCol_Border, c.border}, {ImGuiCol_Text, c.text},
+        {ImGuiCol_WindowBg, c.background}, {ImGuiCol_PopupBg, c.background},
+        {ImGuiCol_ModalWindowDimBg, ImVec4(0, 0, 0, 0.5f)}, {ImGuiCol_Border, c.border}, {ImGuiCol_Text, c.text},
         {ImGuiCol_Header, c.selected}, {ImGuiCol_HeaderHovered, c.selected}, {ImGuiCol_HeaderActive, c.selected},
         {ImGuiCol_Button, c.button}, {ImGuiCol_ButtonHovered, c.button_hovered},
         {ImGuiCol_ButtonActive, c.button_hovered}, {ImGuiCol_FrameBg, c.tab}, {ImGuiCol_FrameBgHovered, c.tab_hovered},
@@ -585,6 +592,34 @@ void DrawTitle(const char* title) {
     ImGui::TextUnformatted(title);
 }
 
+void DrawWarning() {
+    constexpr const char* kId = "##warning";
+    if (!g_warning) return;
+    if (!ImGui::IsPopupOpen(kId)) ImGui::OpenPopup(kId);
+    const float em = ImGui::GetFontSize();
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 2.0f);
+    constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                                        ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize;
+    if (ImGui::BeginPopupModal(kId, nullptr, kFlags)) {
+        ImGui::Text("Going higher than %u f.p.s. may break the physics and A.I.", kGame.max_fps);
+        ImGui::Dummy(ImVec2(0, em * 0.8f));
+        const float width = em * 8;
+        ImGui::SetCursorPosX((ImGui::GetWindowWidth() - width) * 0.5f);
+        if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+        // Escape takes ImGui's focus off the button, so the keys count without it; not the press that picked the rate
+        const bool key = !ImGui::IsWindowAppearing() &&
+                         (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
+                          ImGui::IsKeyPressed(ImGuiKey_Space, false));
+        if (ImGui::Button("OK", ImVec2(width, 0)) || key) {
+            g_warning = false;
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
+    ImGui::PopStyleVar();
+}
+
 void DrawPanel() {
     const ImGuiViewport* vp = ImGui::GetMainViewport();
     float em = ImGui::GetFontSize();
@@ -597,7 +632,7 @@ void DrawPanel() {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(em * 1.6f, em * 1.2f));
     constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse |
                                         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoTitleBar;
-    if (g_pad_apply.exchange(false) && g_display_held) ApplyHeld();
+    if (g_pad_apply.exchange(false) && g_display_held && !g_warning) ApplyHeld();
     if (ImGui::Begin("##settings", nullptr, kFlags)) {
         DrawTitle("SETTINGS");
         DrawTabs();
@@ -610,6 +645,7 @@ void DrawPanel() {
         ImGui::EndChild();
         ImGui::Separator();
         DrawButtons();
+        DrawWarning();
     }
     ImGui::End();
     ImGui::PopStyleVar(4);
@@ -755,7 +791,7 @@ bool Message(void*, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
     }
     bool pressed = (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) && !(lp & (1 << 30));  // bit 30: a held key's repeat
     if (!pressed || (wp != VK_F10 && !(wp == VK_ESCAPE && IsOpen()))) return false;
-    Toggle();
+    if (!IsOpen() || !g_warning) Toggle();
     *result = 0;
     return true;
 }
@@ -800,7 +836,7 @@ bool Steer(int port, const input::Pad& pad) {
     for (const Port& p : ports) all |= p.down;
     g_pad_held.store(all, std::memory_order_relaxed);
     if (pressed & kPadX) g_pad_apply = true;
-    if (pressed & kPadB) Toggle();
+    if ((pressed & kPadB) && !g_warning) Toggle();
     return open || me.swallow;
 }
 
