@@ -4,11 +4,14 @@ import struct,sys
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 GN,GO=0x5CD588,0x581ACC
+KNOWN={0:'None',1:'ByteProperty',2:'IntProperty',3:'BoolProperty',4:'FloatProperty',5:'ObjectProperty',6:'NameProperty',7:'DelegateProperty',8:'ClassProperty',9:'ArrayProperty',0xA:'StructProperty',0xD:'StrProperty',0x56:'Struct',0x66:'State',0x67:'Function',0x281:'Enum',0x2A5:'Class',0x22D:'Texture'}
 class Snap:
     def __init__(s,n):
+        s.vs=n.startswith('vs')  # of Versus, whose names are numbers only
+        GN,GO=(0,0x3B8C9C) if s.vs else (0x5CD588,0x581ACC)
         s.b=(root/f'analysis/mem/{n}.bin').read_bytes()
         s.R=[tuple(int(x,16) for x in l.split()) for l in (root/f'analysis/mem/{n}.txt').read_text().splitlines()[1:] if l.strip()]
-        s.names=s.u(GN); s.nn=s.u(GN+4); s.nc={}
+        s.names,s.nn=(0,0) if s.vs else (s.u(GN),s.u(GN+4)); s.nc={}
         p,k=s.u(GO),s.u(GO+4); s.O=[o for o in struct.unpack(f'<{k}I',s.rd(p,4*k)) if o]; s.S=set(s.O)
     def rd(s,a,n):
         for g,k,o in s.R:
@@ -16,6 +19,7 @@ class Snap:
         return b'\0'*n
     def u(s,a): return struct.unpack('<I',s.rd(a,4))[0]
     def fname(s,i):
+        if s.vs: return KNOWN.get(i,'n%X'%i)
         if i not in s.nc: s.nc[i]=s.rd(s.u(s.names+4*i)+12,64).split(b'\0')[0].decode('latin1') if i<s.nn else '?%x'%i
         return s.nc[i]
     def name(s,o): return s.fname(s.u(o+0x20)) if o in s.S else ('0' if not o else '?%x'%o)

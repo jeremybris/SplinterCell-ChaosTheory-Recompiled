@@ -53,21 +53,36 @@ The logos film, the rating and title pictures at the start and the opening film 
 
 ## Checkpoints
 
-The campaign makes a checkpoint of its own at the start of each solo mission, for RETRY after a death. Here it also makes one each time an objective is completed, as soon as the game allows saving and nobody has hurt Sam for a moment. On the console a checkpoint was gone once the game was closed. Here it is kept with the profile: **LAST CHECKPOINT** in the solo main menu starts it, also after closing the game.
+The campaign makes a checkpoint of its own at the start of each solo mission, for RETRY after a death. On the console a checkpoint was gone once the game was closed. Here it is kept with the profile: **LAST CHECKPOINT** in the solo main menu starts it, also after closing the game.
 
-F5 makes a checkpoint at any time the game allows saving, and F8 goes back to the last one. There is one checkpoint: a new one, F5's too, replaces it. Saves made from the pause menu are separate.
+F5 makes a checkpoint at any time the game allows saving, and F8 goes back to the last one. With CHECKPOINTS AT OBJECTIVES on the settings panel, off by default, the campaign also makes one each time an objective is completed, as soon as the game allows saving and nobody has hurt Sam for a moment. There is one checkpoint: a new one, F5's too, replaces it. Saves made from the pause menu are separate.
 
 ## Elite and other additions
 
 These come from [EnhancedSCCT](https://github.com/Joshhhuaaa/EnhancedSCCT), a mod of the PC version, carried over to the Xbox game's own code:
 
-- **ELITE**, a fourth difficulty for solo missions, below EXPERT when a game or a mission starts. It is Expert with empty guns, only the launcher, and no ammunition lying about. Missions that need sticky cameras or smoke grenades still give them. There is no saving, F5 and objectives included, except once at each medical kit: hold interact there and choose SAVE CHECKPOINT.
+- **ELITE**, a fourth difficulty for solo missions, below EXPERT when a game or a mission starts. It is Expert with empty guns, only the launcher, and no ammunition lying about. Missions that need sticky cameras or smoke grenades still give them. There is no saving, F5 and checkpoints at objectives included, except once at each medical kit: hold interact there and choose SAVE CHECKPOINT.
 - Things the game times by its frames were made for 30 a second and went wrong at 60. Now guards stop where they should and get past each other, the view shakes as strongly and as long as on the console, doors, cameras and turrets move evenly, moving textures have their own speed, and the grain of the vision modes does not race.
 - In thermal and EMF vision the light meter shows how well Sam can be seen, as without them.
 - A lock wants other moves each time it is picked. RANDOM LOCK COMBINATIONS turns that off.
 - The opportunity objectives of co-op's Seoul mission count, so 100 % can be reached there. The statistics of a solo mission name the difficulty.
 
 On the settings panel, SHOW HUD (also F9) and GOGGLE BORDER hide what is drawn over the picture, CONTROLLER SENSITIVITY sets how fast the right stick turns the view, and UNLOCK ALL MISSIONS lists every mission under LOAD GAME without changing the profile.
+
+## Versus additions
+
+These follow the notes of [Enhanced SCCT Versus](https://github.com/Joshhhuaaa/EnhancedSCCTVersus), a mod of the PC version, made anew for the Xbox game. ENHANCED VERSUS on the settings panel turns them off together:
+
+- The camouflage suit hides a spy from security cameras and from the mercenary's motion vision.
+- Presence detectors look every second instead of every three, and without their sound.
+- Other players no longer hear what a careful spy does: slow steps, hands on ledges, ladders, pipes and poles, goggles, medical kits, drawing the Shocker, the suit, soft landings.
+- A grenade that grazes something bounces, where it could burst at once.
+- Sticky cameras can be picked up from a little further away.
+- A spy who has just broken off at a computer can be hit and jumped on.
+
+MOUSE AS MERCENARY, MOUSE WHILE ZOOMED and MOUSE ON CAMERAS set the mouse for each in percent of MOUSE SENSITIVITY.
+
+These have not been tried in a match between two players yet.
 
 ## Split screen in the campaign
 
@@ -87,7 +102,7 @@ The settings panel holds the display (resolution, widescreen, window or full scr
 - Campaign and co-op: RECOMP SETTINGS, the last row.
 - Versus: Y, named at the bottom of the page.
 
-The games run at 60 frames a second, their own clock's rate. The campaign's menus do too; on the console they followed their background film's 30. MAX FRAME RATE at 120, 180 or 240 shows in-between pictures for a smoother view on a faster screen; other values above 60 made the campaign stutter and are read as 60.
+The games run at 60 frames a second, their own clock's rate. Versus moves its world 30 times a second, as on the console. The campaign's menus do too; on the console they followed their background film's 30. MAX FRAME RATE at 120, 180 or 240 shows in-between pictures for a smoother view on a faster screen; other values above 60 made the campaign stutter and are read as 60.
 
 A new monitor, display mode or resolution is used after X or Apply, the other settings at once.
 
@@ -156,6 +171,7 @@ Do not run `tools\symbols.bat` again: the configs may have been completed by han
 - [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp), the recompiler and runtime in `sdk/`.
 - [Splinter Cell: Double Agent - XBE Recomp](https://github.com/TGP482/SCDA-XBERecomp) by TGP482 and Joshhhuaaa (MIT), a reference for the engine. The picture options and the keyboard and mouse controls are carried over from it; its notice is in `src/campaign/effects_hlsl.h`.
 - [EnhancedSCCT](https://github.com/Joshhhuaaa/EnhancedSCCT) by Joshhhuaaa (MIT), a mod of the PC version. What is listed under *Elite and other additions* is carried over from it; its notice is in `src/campaign/enhanced.cpp`.
+- [Enhanced SCCT Versus](https://github.com/Joshhhuaaa/EnhancedSCCTVersus) by Joshhhuaaa, with AllyPal's SCCT Versus Reloaded in it, a mod of the PC version. What is listed under *Versus additions* was written for this port from its published notes; none of its code is used.
 - [SMAA](https://github.com/iryoku/smaa) by Jorge Jimenez, Jose I. Echevarria, Belen Masia, Fernando Navarro and Diego Gutierrez; its notice is in `src/campaign/smaa_hlsl.h`.
 
 ## License

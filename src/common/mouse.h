@@ -8,6 +8,8 @@ namespace mouse {
 extern uint32_t sensitivity;  // settings.toml: mouse_sensitivity in percent, 100 = 0.04 degrees a count
 extern uint32_t vertical;     // settings.toml: mouse_vertical, up and down in percent of that
 extern bool invert_y;         // settings.toml: mouse_invert_y
+// Versus: percent of the sensitivity as a mercenary, through a sight or the binoculars, and on cameras
+inline uint32_t mercenary = 100, zoomed = 100, cameras = 100;
 
 void Start(void* hwnd);                    // window thread, the game window is up
 bool Message(uint32_t msg, intptr_t lp, intptr_t* result);  // window thread; true: taken

@@ -4,7 +4,7 @@ import sys, struct
 sys.path.insert(0, 'tools')
 from uobj import Snap
 s = Snap(sys.argv[1]); U = s.u
-nm = lambda i: s.rd(U(U(0x5cd588) + 4 * i) + 0xC, 64).split(b'\0')[0].decode('latin1')
+nm = lambda i: s.fname(i) if s.vs else s.rd(U(U(0x5cd588) + 4 * i) + 0xC, 64).split(b'\0')[0].decode('latin1')
 native = {}
 def on(o): return s.name(o) if o else 'None'
 SCRIPT = None
@@ -77,6 +77,14 @@ class R:
         if t == 0x37: return e() + '.length'
         if t == 0x39: r.u8(); return e()
         if t in (0x40, 0x41): return '%s.%s(%s, %s)' % (e(), 'insert' if t == 0x40 else 'remove', e(), e())
+        if s.vs and t == 0x43: a = on(r.u32()); return a + '<%s>' % nm(r.u32()) + r.parms()
+        if s.vs and t == 0x44: return 'delegate ' + nm(r.u32())
+        if s.vs and t == 0x45: a = e(); return a + ' = ' + e()
+        if s.vs and t >= 0x46:  # calls by number begin lower than in the campaign
+            i = t if t >= 0x56 else ((t - 0x46) << 8) + r.u8()
+            if i in OPS:
+                x, y = e(), e(); r.u8(); return '(%s %s %s)' % (x, OPS[i], y)
+            return native.get(i, 'native%d' % i) + r.parms()
         if t >= 0x60:
             i = t if t >= 0x70 else ((t - 0x60) << 8) + r.u8()
             return native.get(i, 'native%d' % i) + r.parms()
@@ -85,6 +93,14 @@ def script(o): return s.rd(U(o + 0x3C), U(o + 0x40)) if 0 < U(o + 0x40) < 60000 
 F = [o for o in s.O if o and s.cls(o) in ('Function', 'State')]
 for o in F:
     if s.cls(o) == 'Function' and U(o + 0x5C) & 0xFFFF: native[U(o + 0x5C) & 0xFFFF] = s.name(o)
+if s.vs:
+    OPS = dict(zip(range(86, 98), '- << >> < > <= >= == != & ^ |'.split()))
+    OPS.update({98: '*=', 99: '/=', 100: '+=', 101: '-=', 107: '&&', 108: '^^', 110: '==b', 111: '!=b', 112: '||', 113: '*=', 114: '/=', 115: '+=', 116: '-=', 122: '>>>', 124: '*', 125: '/', 126: '+',
+        132: 'cross', 142: '==', 203: '!=', 150: '==', 155: '!=', 151: '<', 152: '>', 156: '<=', 157: '>=', 158: '==', 159: '!=', 168: '$', 148: '@', 170: '**', 171: '*', 172: '/', 173: '%', 174: '+', 175: '-', 176: '<', 177: '>', 178: '<=', 179: '>=',
+        180: '==', 210: '~=', 181: '!=', 182: '*=', 183: '/=', 184: '+=', 185: '-=', 186: '>>', 187: '<<', 212: '*', 213: '*', 252: '*v', 214: '/', 215: '+', 216: '-', 217: '==', 218: '!=', 219: 'dot', 220: 'cross', 221: '*=', 222: '/=', 223: '+=', 224: '-=',
+        225: '*', 226: '/', 227: '*=', 228: '/=', 245: '+', 246: '-', 247: '+=', 248: '-=', 254: '==', 255: '!='})
+    native.update({102: 'preinc', 103: 'predec', 104: 'postinc', 105: 'postdec', 109: '!', 117: 'preinc', 118: 'predec', 119: 'postinc', 120: 'postdec', 121: '~', 123: '-', 106: 'Rand', 129: 'Lerp', 140: 'Min', 144: 'Max', 145: 'Clamp', 146: 'Abs', 147: 'Sin', 149: 'FMin', 244: 'FMax', 188: 'Cos', 189: 'Tan',
+        190: 'Atan', 193: 'Sqrt', 195: 'FRand', 134: 'VSize', 135: 'Normal', 137: 'VRand', 169: '-', 211: '-v', 194: 'Square', 130: 'FClamp?', 131: 'FClamp2?', 141: 'IsA', 143: 'ClassIsChildOf', 153: 'Enable?', 154: 'Disable?', 196: 'Len', 197: 'InStr', 127: 'Mid', 128: 'Left', 234: 'Right', 231: 'Log', 232: 'Warn', 236: 'IsInState'})
 def show(o):
     b = script(o); print('== %X %s %s, %d bytes' % (o, s.cls(o), s.full(o), len(b))); r = R(b)
     while r.p < len(b):
@@ -93,7 +109,9 @@ def show(o):
         except Exception as x: print('  %X !! %r %s' % (a, x, b[a:a + 24].hex())); break
         if t: print('  %X %s' % (a, t))
 if __name__ == '__main__':
-    if sys.argv[2] == 'raw':
+    if sys.argv[2] == 'all':
+        for o in F: show(o)
+    elif sys.argv[2] == 'raw':
         o = int(sys.argv[3], 16)
         for i in range(0, 0xA0, 4): print('+%X %X' % (i, U(o + i)), end='  ')
         print()

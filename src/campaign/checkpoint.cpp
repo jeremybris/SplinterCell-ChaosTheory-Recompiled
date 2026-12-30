@@ -13,6 +13,7 @@
 
 #include "campaign/elite.h"
 #include "campaign/script.h"
+#include "common/enhanced.h"
 #include "common/recomp_menu.h"
 #include "core/log.h"
 #include "kernel/kernel.h"
@@ -216,7 +217,7 @@ X86_FUNC(sub_000D1CEB) {
     const int before = Completed(mission);
     __imp__sub_000D1CEB(ctx, base);
     const uint32_t player = R32(mission + kOwner), info = player ? R32(player + 0x78) : 0;
-    if (Completed(mission) <= before || !info || (R32(info + kCoopMap) & 1)) return;
+    if (!enhanced::objective_checkpoints || Completed(mission) <= before || !info || (R32(info + kCoopMap) & 1)) return;
     const uint32_t pawn = R32(player + kPlayerPawn);
     const float now = G<float>(info + kInfoTime);
     g_due = {info, now, now - kUnhurt, pawn ? int(R32(pawn + kHealth)) : 0};

@@ -742,6 +742,54 @@
       }
     },
     {
+      "id": "versus_mouse_mercenary",
+      "label": "Mouse as mercenary",
+      "group": "Controls",
+      "help": "Versus, in percent of the sensitivity.",
+      "slider": {
+        "key": "versus_mouse_mercenary",
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "format": "%.0f"
+      },
+      "defaults": {
+        "versus_mouse_mercenary": "100"
+      }
+    },
+    {
+      "id": "versus_mouse_zoomed",
+      "label": "Mouse while zoomed",
+      "group": "Controls",
+      "help": "Versus, through a sight or binoculars, in percent of the sensitivity.",
+      "slider": {
+        "key": "versus_mouse_zoomed",
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "format": "%.0f"
+      },
+      "defaults": {
+        "versus_mouse_zoomed": "100"
+      }
+    },
+    {
+      "id": "versus_mouse_cameras",
+      "label": "Mouse on cameras",
+      "group": "Controls",
+      "help": "Versus, on sticky and security cameras, in percent of the sensitivity.",
+      "slider": {
+        "key": "versus_mouse_cameras",
+        "min": 10,
+        "max": 500,
+        "step": 10,
+        "format": "%.0f"
+      },
+      "defaults": {
+        "versus_mouse_cameras": "100"
+      }
+    },
+    {
       "id": "mouse_invert_y",
       "label": "Invert mouse",
       "group": "Controls",
@@ -824,6 +872,52 @@
       ],
       "defaults": {
         "goggle_border": "true"
+      }
+    },
+    {
+      "id": "objective_checkpoints",
+      "label": "Checkpoints at objectives",
+      "group": "Game",
+      "help": "The campaign also makes a checkpoint each time an objective is completed.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "objective_checkpoints": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "objective_checkpoints": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "objective_checkpoints": "false"
+      }
+    },
+    {
+      "id": "enhanced_versus",
+      "label": "Enhanced Versus",
+      "group": "Game",
+      "help": "Versus, corrections after the Enhanced SCCT Versus mod: cameras, detectors, sounds, grenades.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "enhanced_versus": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "enhanced_versus": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "enhanced_versus": "true"
       }
     },
     {
