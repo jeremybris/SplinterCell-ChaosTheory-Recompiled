@@ -1,5 +1,7 @@
 // QUIT GAME, a last row on the game mode screen and in the main menu: ends the program as closing its window does.
+// Above it in the main menu, LAST CHECKPOINT while the profile has one.
 #include "app/app.h"
+#include "campaign/checkpoint.h"
 #include "common/recomp_menu.h"
 #include "core/log.h"
 #include "kernel/kernel.h"
@@ -14,18 +16,22 @@ constexpr uint32_t kGameModeList = 0x4BC348, kMainList = 0x4BECFC;  // their nam
 struct Row {
     uint32_t list = 0, number = 0;
 };
-Row g_mode, g_main;  // ours, the game's own are above it
+Row g_mode, g_main, g_checkpoint;  // ours, the game's own are above them
 
-Row AddRow(X86Context& ctx, uint32_t panel, uint32_t name) {
+Row AddRow(X86Context& ctx, uint32_t panel, uint32_t name, uint32_t caption) {
     const uint32_t list = panel ? CallGuest(ctx, 0x1453A0, {panel, name}) : 0;
     if (!list) return {};
-    static const uint32_t caption = recomp_menu::Text("QUIT GAME");
     ctx.ecx = list;
     const uint32_t number = CallGuest(ctx, 0x248B9E, {caption, 0});
     G<uint8_t>(list + kShown) = uint8_t(number + 1);
     ctx.ecx = list;
     CallGuest(ctx, 0x246533, {});  // lays the list out
     return {list, number};
+}
+
+uint32_t QuitCaption() {
+    static const uint32_t caption = recomp_menu::Text("QUIT GAME");
+    return caption;
 }
 
 // event: +8 the control
@@ -46,7 +52,7 @@ X86_FUNC(sub_00131933) {
     const uint32_t menus = ctx.ecx;
     __imp__sub_00131933(ctx, base);
     const uint32_t result = ctx.eax;
-    if (result & 0xFF) g_mode = AddRow(ctx, R32(menus + 0x1A64), kGameModeList);
+    if (result & 0xFF) g_mode = AddRow(ctx, R32(menus + 0x1A64), kGameModeList, QuitCaption());
     ctx.eax = result;
 }
 
@@ -65,7 +71,11 @@ X86_FUNC(sub_00145A10) {
     const bool filled = G<uint8_t>(menu + 0x14);
     __imp__sub_00145A10(ctx, base);
     const uint32_t result = ctx.eax;
-    if (!filled && G<uint8_t>(menu + 0x14)) g_main = AddRow(ctx, R32(menu + 0x1C), kMainList);
+    if (!filled && G<uint8_t>(menu + 0x14)) {
+        static const uint32_t caption = recomp_menu::Text("LAST CHECKPOINT");
+        g_checkpoint = checkpoint::Kept(ctx, R32(menu + 0x10)) ? AddRow(ctx, R32(menu + 0x1C), kMainList, caption) : Row{};
+        g_main = AddRow(ctx, R32(menu + 0x1C), kMainList, QuitCaption());
+    }
     ctx.eax = result;
 }
 
@@ -73,5 +83,11 @@ X86_FUNC(sub_00145A10) {
 X86_EXTERN_FUNC(__imp__sub_001457B3);
 X86_FUNC(sub_001457B3) {
     if (Chosen(R32(ctx.esp + 4), g_main)) Quit();
+    if (Chosen(R32(ctx.esp + 4), g_checkpoint)) {
+        const X86Context kept = ctx;
+        ctx.esp = (ctx.esp - 0x40) & ~0xFu;
+        checkpoint::Continue(ctx, R32(kept.ecx + 8));
+        ctx = kept;
+    }
     __imp__sub_001457B3(ctx, base);
 }

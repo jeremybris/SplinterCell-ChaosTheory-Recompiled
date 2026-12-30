@@ -64,7 +64,7 @@ X86_FUNC(sub_001A4830) {
     const float scale = kUnitsPerCount * float(mouse::sensitivity) / 100.0f;
     const bool invert = mouse::invert_y != ((R32(controller + kOptions) & kInvert) != 0);
     if (int32_t turn = Whole(yaw, dx * scale)) W32(controller + kYaw, R32(controller + kYaw) + uint32_t(turn));
-    if (int32_t up = Whole(pitch, (invert ? dy : -dy) * scale)) {
+    if (int32_t up = Whole(pitch, (invert ? dy : -dy) * scale * float(mouse::vertical) / 100)) {
         const int32_t now = int16_t(R32(controller + kPitch));  // 0 to 65535 or signed: the same angle
         W32(controller + kPitch, uint32_t(std::clamp(now + up, std::min(now, -kPitchMax), std::max(now, kPitchMax))));
     }

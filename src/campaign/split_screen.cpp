@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+#include "campaign/checkpoint.h"
+#include "campaign/script.h"
 #include "common/hints.h"
 #include "common/pads.h"
 #include "common/recomp_menu.h"
@@ -18,6 +20,7 @@
 #include "xdk/hle.h"
 
 using namespace kernel;
+using namespace script;
 
 bool g_menu_open = false;  // two play, and the first one's menu fills the screen (widescreen.cpp)
 
@@ -96,89 +99,6 @@ void RemakeMenus(X86Context& ctx, uint32_t client) {
     std::memcpy(&G<uint8_t>(drawn + kProfile), profile.data(), kProfileSize);
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 3; j++) W32(drawn + kStrings[i] + 4 * j, strings[i][j]);
-}
-
-struct Vector {
-    float x, y, z;
-};
-
-// ---- the game's own functions, native or script, by name
-
-uint32_t Name(const char* text) {  // its place in the engine's list of names, 0 if it has none
-    static std::map<std::string, uint32_t> known;
-    const uint32_t names = R32(0x5CD588), count = R32(0x5CD58C);
-    auto is = [&](uint32_t i) { return i < count && R32(names + 4 * i) && !std::strcmp(&G<char>(R32(names + 4 * i) + 0xC), text); };
-    uint32_t& i = known[text];
-    if (!is(i)) {
-        for (i = 0; i < count && !is(i);) i++;
-        if (i == count) i = 0;
-    }
-    return i;
-}
-
-// arguments, as the script's compiler writes them
-struct Parms {
-    std::string code;
-    Parms& Put(uint8_t op, const void* data, size_t n) {
-        code += char(op);
-        code.append(static_cast<const char*>(data), n);
-        return *this;
-    }
-    Parms& Int(int32_t v) { return Put(0x1D, &v, 4); }
-    Parms& Float(float v) { return Put(0x1E, &v, 4); }
-    Parms& Byte(uint8_t v) { return Put(0x24, &v, 1); }
-    Parms& Bool(bool v) { return Put(v ? 0x27 : 0x28, nullptr, 0); }
-    Parms& Object(uint32_t v) { return Put(0x20, &v, 4); }
-    Parms& Id(const char* v) { const uint32_t i = Name(v); return Put(0x21, &i, 4); }
-    Parms& Vec(Vector v) { return Put(0x23, &v, 12); }
-    Parms& Str(const char* v) { return Put(0x1F, v, std::strlen(v) + 1); }
-    Parms& Skip() { return Put(0x0B, nullptr, 0); }  // an optional one
-};
-
-struct Result {
-    uint8_t bytes[64];
-    template <class T> T At(size_t offset = 0) const {
-        T v;
-        std::memcpy(&v, bytes + offset, sizeof(v));
-        return v;
-    }
-};
-
-Result Call(X86Context& ctx, uint32_t object, const char* function, const Parms& args = {}) {
-    Result r{};
-    const uint32_t id = Name(function);
-    if (!object || !id) return r;
-    const X86Context kept = ctx;
-    ctx.ecx = object;
-    const uint32_t f = CallGuest(ctx, 0x393E5, {id, 0});
-    if (f) {
-        ctx.esp = (kept.esp - 0x200) & ~0xFu;
-        const uint32_t frame = ctx.esp + 0x20, result = ctx.esp + 0x40, code = ctx.esp + 0x80;
-        std::memset(&G<uint8_t>(result), 0, 64);
-        std::string c = args.code + '\x16';
-        c.append(8, '\x0B');
-        std::memcpy(&G<uint8_t>(code), c.data(), std::min<size_t>(c.size(), 0x170));
-        const uint32_t fields[] = {0x486528, f, object, code, result};
-        for (uint32_t i = 0; i < 5; i++) W32(frame + 4 * i, fields[i]);
-        ctx.ecx = object;
-        CallGuest(ctx, 0x454E8, {frame, result, f});
-        std::memcpy(r.bytes, &G<uint8_t>(result), 64);
-    } else {
-        LOGR("split: no function %s", function);
-    }
-    ctx = kept;
-    return r;
-}
-
-bool InState(uint32_t object, const char* state) {
-    const uint32_t frame = R32(object + 0xC), node = frame ? R32(frame + 0x1C) : 0;
-    return node && R32(node + 0x20) == Name(state);
-}
-
-void GotoState(X86Context& ctx, uint32_t object, const char* state) {
-    const X86Context kept = ctx;
-    Virtual(ctx, object, 0x30, {Name(state), 0});
-    ctx = kept;
 }
 
 Vector Place(uint32_t actor) {
@@ -427,7 +347,7 @@ X86_FUNC(sub_0016AB7B) {
 // The game is saved. The second player is left out, by the engine's own mark for what isn't saved, so that it is a save of
 // one player's as ever.
 X86_EXTERN_FUNC(__imp__sub_0016EB34);
-X86_FUNC(sub_0016EB34) {
+static void Save(X86Context& ctx, uint8_t* base) {
     if (!g_players[1]) return __imp__sub_0016EB34(ctx, base);
     constexpr uint32_t kObjectFlags = 0x1C, kTransient = 0x4000;
     const uint32_t engine = ctx.ecx, pawn = R32(g_players[1] + kPawn), game = R32(LevelInfo(engine) + 0x5D0);
@@ -456,6 +376,17 @@ X86_FUNC(sub_0016EB34) {
     W32(game + 0x2E4, players);
     for (const uint32_t o : out) W32(o + kObjectFlags, R32(o + kObjectFlags) & ~kTransient);
     LOGR("split: saved without %zu of the second player's", out.size());
+}
+
+// this = the engine: saves to a file, says whether it did. ret 4
+X86_FUNC(sub_0016EB34) {
+    const uint32_t engine = ctx.ecx, path = R32(ctx.esp + 4);
+    Save(ctx, base);
+    if (!ctx.eax) return;
+    const X86Context kept = ctx;
+    ctx.esp = (ctx.esp - 0x40) & ~0xFu;
+    checkpoint::Saved(ctx, engine, path);
+    ctx = kept;
 }
 
 // The first player's menus are the solo game's: with the engine's split-screen flag they would list, save and load co-op games.

@@ -15,6 +15,7 @@
 namespace mouse {
 
 uint32_t sensitivity = 100;
+uint32_t vertical = 100;
 bool invert_y = false;
 
 namespace {
@@ -23,6 +24,9 @@ constexpr int64_t kPlayMs = 250;  // a menu or a load has begun when the look ha
 std::atomic<int64_t> g_looked{-10000};
 std::mutex g_lock;
 float g_dx = 0, g_dy = 0;
+std::atomic<int> g_wheel{0};  // 120 a notch
+std::atomic<uint32_t> g_clicks{0};
+std::atomic<float> g_at_x{-1}, g_at_y{-1};  // the script's
 
 int64_t NowMs() {
     using namespace std::chrono;
@@ -66,6 +70,42 @@ void Take(float& dx, float& dy) {
     g_dx = g_dy = 0;
 }
 
+void Wheel(int notches) { g_wheel += notches * 120; }
+int TakeWheel() {
+    const int whole = g_wheel / 120;
+    g_wheel -= whole * 120;
+    return whole;
+}
+uint32_t Clicks() { return g_clicks; }
+void Click() { g_clicks++; }
+void Point(float x, float y) {
+    g_at_x = x;
+    g_at_y = y;
+}
+
+bool Cursor(float& x, float& y, float& aspect) {
+    aspect = 16.0f / 9;
+#ifdef _WIN32
+    RECT r;
+    if (!g_hwnd || !GetClientRect(g_hwnd, &r) || r.right <= 0 || r.bottom <= 0) return false;
+    aspect = float(r.right) / float(r.bottom);
+#endif
+    if (g_at_x >= 0) {
+        x = g_at_x;
+        y = g_at_y;
+        return true;
+    }
+#ifdef _WIN32
+    POINT p;
+    if (GetForegroundWindow() != g_hwnd || !GetCursorPos(&p) || !ScreenToClient(g_hwnd, &p)) return false;
+    x = float(p.x) / float(r.right);
+    y = float(p.y) / float(r.bottom);
+    return x >= 0 && x < 1 && y >= 0 && y < 1;
+#else
+    return false;
+#endif
+}
+
 #ifdef _WIN32
 void Start(void* hwnd) {
     g_hwnd = static_cast<HWND>(hwnd);
@@ -89,6 +129,14 @@ bool Message(uint32_t msg, intptr_t lp, intptr_t* result) {
     if (ri.header.dwType != RIM_TYPEMOUSE) return false;
     bool on = Wanted();
     Hold(on);
+    const USHORT buttons = ri.data.mouse.usButtonFlags;
+    if (GetForegroundWindow() == g_hwnd) {
+        if (buttons & RI_MOUSE_WHEEL) g_wheel += int(SHORT(ri.data.mouse.usButtonData));
+        static bool counts = false;  // a click that began in play or in the settings is none in a menu
+        if (buttons & RI_MOUSE_LEFT_BUTTON_DOWN) counts = !on && !app::panel::IsOpen();
+        float x, y, aspect;
+        if ((buttons & RI_MOUSE_LEFT_BUTTON_UP) && counts && !on && !app::panel::IsOpen() && Cursor(x, y, aspect)) g_clicks++;
+    }
     if (on && !(ri.data.mouse.usFlags & MOUSE_MOVE_ABSOLUTE)) Add(float(ri.data.mouse.lLastX), float(ri.data.mouse.lLastY));
     return false;
 }

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "app/app.h"
+#include "common/enhanced.h"
 #include "common/wide.h"
 #include "xdk/hle.h"
 
@@ -44,6 +45,7 @@ Place PlaceOf(uint32_t part) {
 
 bool g_hud, g_placed, g_went_out;
 int g_depth, g_side;
+uint32_t g_film;  // the film being drawn, by name
 uint32_t g_part;  // the film's part being drawn, by name
 Place g_place;
 int8_t g_sides[kBatchSize];  // of each sprite in the batch: -1 left, 1 right
@@ -51,6 +53,32 @@ int8_t g_sides[kBatchSize];  // of each sprite in the batch: -1 left, 1 right
 bool TwoViews() {
     const uint32_t engine = R32(R32(0x624F00) + 0x34), client = engine ? R32(engine + 0x44) : 0;
     return client && R32(client + 0x30) == 2;
+}
+
+// ---- parts left out, with SHOW HUD or GOGGLE BORDER off
+
+// Fades to black, what the goggles do to the view and co-op's messages stay; so does the list of what can be done here while
+// there is more than one thing in it. part: +8 what it is, a list with its items at +54, their number at +58
+bool Hidden(uint32_t film, uint32_t part, bool top) {
+    const uint32_t name = R32(part + 4);
+    if (top && !enhanced::show_hud && (film == Name("P_hud") || film == Name("P_hudCoop"))) {
+        static uint32_t items = 0;
+        switch (name) {
+            case Name("AInst_FadeToBlack"): case Name("A_Goggles"): case Name("A_Chat"): return false;
+            case Name("List_interaction"):
+                if (const uint32_t list = R32(part + 8)) items = R32(list + 0x58);
+                [[fallthrough]];
+            case Name("A_Interact"): case Name("B_interact"): return items < 2;
+            default: return true;
+        }
+    }
+    if (enhanced::goggle_border) return false;
+    switch (name) {
+        case Name("Goggles_border1"): case Name("Goggles_border2"): case Name("Goggles_border3"): case Name("Goggles_border4"):
+        case Name("Goggles_border01"): case Name("Goggles_border02"): case Name("Goggles_border03"): case Name("Goggles_border04"):
+        case Name("A_border_white"): case Name("check_left"): case Name("check_right"): return true;
+        default: return false;
+    }
 }
 
 int Side(float middle, float width, bool two) {  // of the part being drawn; middle and width: of a sprite of it on the canvas
@@ -70,14 +98,18 @@ int Side(float middle, float width, bool two) {  // of the part being drawn; mid
 X86_EXTERN_FUNC(__imp__sub_0024451A);
 X86_FUNC(sub_0024451A) {
     const bool hud = g_hud;
+    const uint32_t film = g_film;
+    if (!g_depth) g_film = R32(ctx.ecx + 4);
     if (!g_depth) g_hud = R32(ctx.ecx + 4) == Name("P_hud");
     __imp__sub_0024451A(ctx, base);
     g_hud = hud;
+    g_film = film;
 }
 
 // this = a part of a film, or of another part. +4 its name
 X86_EXTERN_FUNC(__imp__sub_0024981E);
 X86_FUNC(sub_0024981E) {
+    if (Hidden(g_film, ctx.ecx, !g_depth)) return Return(ctx, 0, 0);
     if (!g_depth) {
         g_part = R32(ctx.ecx + 4);
         g_place = PlaceOf(g_part);

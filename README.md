@@ -51,6 +51,24 @@ Widescreen: the campaign and Versus show the world in 16:9, with more to see at 
 
 The logos film, the rating and title pictures at the start and the opening film after the title screen are skipped. Every other film plays as before.
 
+## Checkpoints
+
+The campaign makes a checkpoint of its own at the start of each solo mission, for RETRY after a death. Here it also makes one each time an objective is completed, as soon as the game allows saving and nobody has hurt Sam for a moment. On the console a checkpoint was gone once the game was closed. Here it is kept with the profile: **LAST CHECKPOINT** in the solo main menu starts it, also after closing the game.
+
+F5 makes a checkpoint at any time the game allows saving, and F8 goes back to the last one. There is one checkpoint: a new one, F5's too, replaces it. Saves made from the pause menu are separate.
+
+## Elite and other additions
+
+These come from [EnhancedSCCT](https://github.com/Joshhhuaaa/EnhancedSCCT), a mod of the PC version, carried over to the Xbox game's own code:
+
+- **ELITE**, a fourth difficulty for solo missions, below EXPERT when a game or a mission starts. It is Expert with empty guns, only the launcher, and no ammunition lying about. Missions that need sticky cameras or smoke grenades still give them. There is no saving, F5 and objectives included, except once at each medical kit: hold interact there and choose SAVE CHECKPOINT.
+- Things the game times by its frames were made for 30 a second and went wrong at 60. Now guards stop where they should and get past each other, the view shakes as strongly and as long as on the console, doors, cameras and turrets move evenly, moving textures have their own speed, and the grain of the vision modes does not race.
+- In thermal and EMF vision the light meter shows how well Sam can be seen, as without them.
+- A lock wants other moves each time it is picked. RANDOM LOCK COMBINATIONS turns that off.
+- The opportunity objectives of co-op's Seoul mission count, so 100 % can be reached there. The statistics of a solo mission name the difficulty.
+
+On the settings panel, SHOW HUD (also F9) and GOGGLE BORDER hide what is drawn over the picture, CONTROLLER SENSITIVITY sets how fast the right stick turns the view, and UNLOCK ALL MISSIONS lists every mission under LOAD GAME without changing the profile.
+
 ## Split screen in the campaign
 
 A second player can join any solo mission, side by side with the first:
@@ -64,7 +82,7 @@ The OPSAT's map is not available while two play, as in the game's own co-op.
 
 ## Settings
 
-The settings panel holds the display (resolution, widescreen, window or full screen), graphics, sound and mouse settings. It opens with F10 at any time, and from the games' own Options, in the main menu and the pause menu:
+The settings panel holds the display (resolution, widescreen, window or full screen), graphics, sound, mouse and key settings. It opens with F10 at any time, and from the games' own Options, in the main menu and the pause menu:
 
 - Campaign and co-op: RECOMP SETTINGS, the last row.
 - Versus: Y, named at the bottom of the page.
@@ -75,25 +93,51 @@ A new monitor, display mode or resolution is used after X or Apply, the other se
 
 QUIT GAME, the last row on the game mode screen and in the main menu, closes the game. From a mission or Versus, the pause menu's own Quit leads back there: from Versus, press B on the profile page after it.
 
+## Picture options
+
+In the campaign and co-op, on the settings panel. All are off, or as on the Xbox, until changed, except that AUTO draws shadows as finely as the render resolution. Versus does not have them.
+
+| Option | What it does |
+|---|---|
+| FIELD OF VIEW | 45 to 140 degrees, 75 is the game's. Scopes, cameras and films keep their own |
+| SHADOW RESOLUTION | the shadow map, 512 (Xbox) to 8192 |
+| SHADOW DISTANCE | how much farther away lights still cast shadows, up to 8 times |
+| SHADOW FILTER | SM3 SOFT gives shadows soft edges |
+| SMAA | smooths edges in the finished picture, for less work than MSAA; the HUD stays sharp |
+| AMBIENT OCCLUSION | SSAO or GTAO darkens corners and contacts |
+| SHADER MODEL | 3.0 adds HDR RENDERING and TONE MAPPING, with the light levels of the PC version |
+
+TEXTURE DUMPING saves each texture the game draws to `textures/dumps` beside the program, as PNG or DDS. An edited image of the same name in `textures/replacement` is drawn instead while TEXTURE REPLACEMENT is on; it may be larger. Both work in all three programs.
+
 ## Keyboard and mouse
 
-A controller works as on the Xbox. In play the mouse looks around, and:
+A controller works as on the Xbox. The keyboard and mouse have the PC version's layout, and the CONTROLS tab of the settings panel (E or a click) changes any key:
 
-| Key | Pad |
+| Key | In play |
 |---|---|
-| W A S D, left Alt to walk slowly | left stick |
-| I J K L | right stick |
-| Left / right mouse button | right / left trigger |
-| E or R | A |
-| F or middle mouse button | X |
-| Space | Y |
-| C or left Ctrl | B |
-| Left Shift / Q | white / black |
-| V / Z | left / right stick click |
-| 1 2 3 4 | D-pad left, up, right, down |
-| Tab / Esc or P | Back / Start |
+| W A S D | move |
+| Mouse wheel | walking speed, zoom, and the list of what can be done here while Space is held |
+| Left Alt | walk slowly while held |
+| Shift / C | jump / crouch |
+| Q | back to the wall, or switch hands |
+| Left / right mouse button | fire / alternate fire |
+| Space or Enter | interact; hold for the list |
+| E or middle mouse button | draw and aim |
+| R / V | reload / whistle |
+| Ctrl | quick inventory |
+| 1 | zoom, sniper scope |
+| 2 3 4 | night, thermal and EMF vision |
+| 5 | sticky camera |
+| Tab or F1 | OPSAT |
+| F5 / F8 | quick save / quick load, solo missions |
+| F9 | show / hide the HUD |
+| Esc or P | pause; leaves a keypad, a lock or a camera |
 
-In menus: W A S D or the arrow keys, Enter or Space for A, Esc or Backspace for B, Q for X, R for Y, P for Start, Tab for Back.
+I J K L turn the view as the right stick does. On a keypad the number pad types, and the mouse and its left button choose. In a lock W A S D are the four directions of the pick.
+
+In menus: the campaign's take the mouse and its wheel. W A S D or the arrow keys, Enter or Space for A, Esc or Backspace for B, Q for X, R for Y, P for Start, Tab for Back.
+
+In Versus the same keys press the same buttons of the controller, and R interacts as Space does. In co-op over a network the wheel zooms round and round, R interacts, and the mouse does not choose in menus.
 
 ## Building
 
@@ -110,7 +154,9 @@ Do not run `tools\symbols.bat` again: the configs may have been completed by han
 ## Credits
 
 - [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp), the recompiler and runtime in `sdk/`.
-- [Splinter Cell: Double Agent - XBE Recomp](https://github.com/TGP482/SCDoubleAgent-XBERecomp), a reference for the engine.
+- [Splinter Cell: Double Agent - XBE Recomp](https://github.com/TGP482/SCDA-XBERecomp) by TGP482 and Joshhhuaaa (MIT), a reference for the engine. The picture options and the keyboard and mouse controls are carried over from it; its notice is in `src/campaign/effects_hlsl.h`.
+- [EnhancedSCCT](https://github.com/Joshhhuaaa/EnhancedSCCT) by Joshhhuaaa (MIT), a mod of the PC version. What is listed under *Elite and other additions* is carried over from it; its notice is in `src/campaign/enhanced.cpp`.
+- [SMAA](https://github.com/iryoku/smaa) by Jorge Jimenez, Jose I. Echevarria, Belen Masia, Fernando Navarro and Diego Gutierrez; its notice is in `src/campaign/smaa_hlsl.h`.
 
 ## License
 

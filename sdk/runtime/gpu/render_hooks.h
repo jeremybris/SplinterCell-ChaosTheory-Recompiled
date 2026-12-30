@@ -36,13 +36,14 @@ struct Picture {
     DXGI_FORMAT fmt = DXGI_FORMAT_UNKNOWN;
 };
 
-// how a pass's colour goes over its target; all but None keep the target's alpha
+// how a pass's colour goes over its target; all but None and AlphaOnly keep the target's alpha
 enum class PassBlend : uint8_t {
     None,
     Over,      // premultiplied colour
     Alpha,     // weighed by the source's alpha
     Multiply,  // the target times the source
     Add,
+    AlphaOnly,  // the source's alpha in place of the target's, whose colour stays
 };
 
 // a full screen triangle in shader model 5 HLSL: constants at b1, pictures at t0 to t3, a linear sampler at s0 and a

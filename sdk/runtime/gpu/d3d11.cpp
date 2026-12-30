@@ -177,9 +177,9 @@ constexpr DXGI_FORMAT kStencilRead = DXGI_FORMAT_X32_TYPELESS_G8X24_UINT;  // of
 
 // by PassBlend
 constexpr D3D11_BLEND kPassSrc[] = {D3D11_BLEND_ONE, D3D11_BLEND_ONE, D3D11_BLEND_SRC_ALPHA, D3D11_BLEND_ZERO,
-                                    D3D11_BLEND_ONE};
+                                    D3D11_BLEND_ONE, D3D11_BLEND_ONE};
 constexpr D3D11_BLEND kPassDest[] = {D3D11_BLEND_ZERO, D3D11_BLEND_INV_SRC_ALPHA, D3D11_BLEND_INV_SRC_ALPHA,
-                                     D3D11_BLEND_SRC_COLOR, D3D11_BLEND_ONE};
+                                     D3D11_BLEND_SRC_COLOR, D3D11_BLEND_ONE, D3D11_BLEND_ZERO};
 
 struct Tex {
     ComPtr<ID3D11Resource> res;
@@ -722,13 +722,14 @@ void D3D11Backend::CreatePassStates() {
     for (size_t i = 1; i < std::size(kPassSrc); i++) {
         D3D11_BLEND_DESC bd{};
         auto& b = bd.RenderTarget[0];
-        b.BlendEnable = TRUE;
+        const bool alpha = PassBlend(i) == PassBlend::AlphaOnly;
+        b.BlendEnable = !alpha;
         b.SrcBlend = kPassSrc[i];
         b.DestBlend = kPassDest[i];
         b.SrcBlendAlpha = D3D11_BLEND_ZERO;
         b.DestBlendAlpha = D3D11_BLEND_ONE;
         b.BlendOp = b.BlendOpAlpha = D3D11_BLEND_OP_ADD;
-        b.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+        b.RenderTargetWriteMask = alpha ? D3D11_COLOR_WRITE_ENABLE_ALPHA : D3D11_COLOR_WRITE_ENABLE_ALL;
         dev_->CreateBlendState(&bd, &pass_blend_[i]);
     }
     // D3DCLEAR_TARGET_R/G/B/A are bits 4 to 7, Direct3D's write mask has the same order

@@ -434,10 +434,10 @@ struct Pic : Picture {
 
 // by PassBlend
 constexpr VkBlendFactor kPassSrc[] = {VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_SRC_ALPHA,
-                                      VK_BLEND_FACTOR_ZERO, VK_BLEND_FACTOR_ONE};
+                                      VK_BLEND_FACTOR_ZERO, VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ONE};
 constexpr VkBlendFactor kPassDest[] = {VK_BLEND_FACTOR_ZERO, VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
                                        VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, VK_BLEND_FACTOR_SRC_COLOR,
-                                       VK_BLEND_FACTOR_ONE};
+                                       VK_BLEND_FACTOR_ONE, VK_BLEND_FACTOR_ZERO};
 
 struct Tex {
     Image img;
@@ -2073,8 +2073,8 @@ VkPipeline VulkanBackend::EnsurePassPipeline(const PassKey& k) {
     rs.cullMode = VK_CULL_MODE_NONE;
     rs.lineWidth = 1;
     VkPipelineColorBlendAttachmentState blend{};
-    blend.colorWriteMask = k.mask;
-    blend.blendEnable = k.blend != PassBlend::None;
+    blend.colorWriteMask = k.blend == PassBlend::AlphaOnly ? VK_COLOR_COMPONENT_A_BIT : k.mask;
+    blend.blendEnable = k.blend != PassBlend::None && k.blend != PassBlend::AlphaOnly;
     blend.srcColorBlendFactor = kPassSrc[size_t(k.blend)];
     blend.dstColorBlendFactor = kPassDest[size_t(k.blend)];
     blend.srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;

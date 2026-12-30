@@ -400,8 +400,8 @@ bool Greyed(RowId id) {
 enum : uint32_t { kPadUp = 1, kPadDown = 2, kPadLeft = 4, kPadRight = 8, kPadA = 16, kPadL = 32, kPadR = 64 };
 constexpr std::pair<uint32_t, ImGuiKey> kPadKeys[] = {
     {kPadUp, ImGuiKey_UpArrow},       {kPadDown, ImGuiKey_DownArrow}, {kPadLeft, ImGuiKey_LeftArrow},
-    {kPadRight, ImGuiKey_RightArrow}, {kPadA, ImGuiKey_Space},        {kPadL, ImGuiKey_GamepadL1},
-    {kPadR, ImGuiKey_GamepadR1},
+    {kPadRight, ImGuiKey_RightArrow}, {kPadA, ImGuiKey_Space},        {kPadL, ImGuiKey_Q},
+    {kPadR, ImGuiKey_E},
 };
 std::atomic<uint32_t> g_pad_held{0};
 std::atomic<bool> g_pad_apply{false};
@@ -504,10 +504,10 @@ int PageCount() { return int(g_tabs.size()) + 1; }
 
 const Tab* GameTab() { return g_page ? &g_tabs[size_t(g_page - 1)] : nullptr; }
 
-// one tab a page, as wide as they share the line; LB / RB step them
+// one tab a page, as wide as they share the line; LB / RB, Q / E on the keyboard step them (ImGui drops its gamepad keys while no controller is plugged in)
 void DrawTabs() {
     int count = PageCount();
-    int step = ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false) - ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false);
+    int step = ImGui::IsKeyPressed(ImGuiKey_E, false) - ImGui::IsKeyPressed(ImGuiKey_Q, false);
     if (step) g_page = Wrap(g_page, step, count);
     if (int asked = g_open_page.exchange(-1); asked >= 0) {
         step = 1;  // selects the tab below

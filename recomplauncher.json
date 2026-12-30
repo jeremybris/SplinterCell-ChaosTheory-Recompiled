@@ -392,6 +392,29 @@
       }
     },
     {
+      "id": "smaa",
+      "label": "Antialiasing (SMAA)",
+      "group": "Graphics",
+      "help": "Campaign and co-op. Smooths edges in the finished picture, for less work than MSAA.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "smaa": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "smaa": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "smaa": "false"
+      }
+    },
+    {
       "id": "anisotropic",
       "label": "Anisotropic filtering",
       "group": "Graphics",
@@ -430,6 +453,179 @@
       ],
       "defaults": {
         "anisotropic_filtering": "0"
+      }
+    },
+    {
+      "id": "field_of_view",
+      "label": "Field of view",
+      "group": "Graphics",
+      "help": "In degrees, campaign and co-op. 75 is the game's own.",
+      "slider": {
+        "key": "field_of_view",
+        "min": 45,
+        "max": 140,
+        "step": 5,
+        "format": "%.0f"
+      },
+      "defaults": {
+        "field_of_view": "75"
+      }
+    },
+    {
+      "id": "shadow_resolution",
+      "label": "Shadow resolution",
+      "group": "Graphics",
+      "help": "Campaign and co-op.",
+      "choices": [
+        {
+          "label": "Auto",
+          "set": {
+            "shadow_resolution": "0"
+          }
+        },
+        {
+          "label": "512 (Xbox)",
+          "set": {
+            "shadow_resolution": "512"
+          }
+        },
+        {
+          "label": "1024",
+          "set": {
+            "shadow_resolution": "1024"
+          }
+        },
+        {
+          "label": "2048",
+          "set": {
+            "shadow_resolution": "2048"
+          }
+        },
+        {
+          "label": "4096",
+          "set": {
+            "shadow_resolution": "4096"
+          }
+        },
+        {
+          "label": "8192",
+          "set": {
+            "shadow_resolution": "8192"
+          }
+        }
+      ],
+      "defaults": {
+        "shadow_resolution": "0"
+      }
+    },
+    {
+      "id": "shadow_distance",
+      "label": "Shadow distance",
+      "group": "Graphics",
+      "help": "How much farther away lights still cast shadows, campaign and co-op.",
+      "choices": [
+        {
+          "label": "1x",
+          "set": {
+            "shadow_distance": "1"
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "shadow_distance": "2"
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "shadow_distance": "4"
+          }
+        },
+        {
+          "label": "8x",
+          "set": {
+            "shadow_distance": "8"
+          }
+        }
+      ],
+      "defaults": {
+        "shadow_distance": "1"
+      }
+    },
+    {
+      "id": "shadow_filter",
+      "label": "Shadow filter",
+      "group": "Graphics",
+      "help": "Soft shadow edges, campaign and co-op.",
+      "choices": [
+        {
+          "label": "SM1.1 (Xbox)",
+          "set": {
+            "shadow_filter": "1"
+          }
+        },
+        {
+          "label": "SM3 soft",
+          "set": {
+            "shadow_filter": "3"
+          }
+        }
+      ],
+      "defaults": {
+        "shadow_filter": "1"
+      }
+    },
+    {
+      "id": "ambient_occlusion",
+      "label": "Ambient occlusion",
+      "group": "Graphics",
+      "help": "Darkens corners and contacts, campaign and co-op.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "ambient_occlusion": "0"
+          }
+        },
+        {
+          "label": "SSAO",
+          "set": {
+            "ambient_occlusion": "1"
+          }
+        },
+        {
+          "label": "GTAO",
+          "set": {
+            "ambient_occlusion": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "ambient_occlusion": "0"
+      }
+    },
+    {
+      "id": "shader_model",
+      "label": "Shader model",
+      "group": "Graphics",
+      "help": "3.0 adds HDR rendering and tone mapping, campaign and co-op.",
+      "choices": [
+        {
+          "label": "1.1 (Xbox)",
+          "set": {
+            "shader_model": "1"
+          }
+        },
+        {
+          "label": "3.0",
+          "set": {
+            "shader_model": "3"
+          }
+        }
+      ],
+      "defaults": {
+        "shader_model": "1"
       }
     },
     {
@@ -530,6 +726,22 @@
       }
     },
     {
+      "id": "mouse_vertical",
+      "label": "Mouse up and down",
+      "group": "Controls",
+      "help": "Up and down in percent of the sensitivity.",
+      "slider": {
+        "key": "mouse_vertical",
+        "min": 10,
+        "max": 300,
+        "step": 10,
+        "format": "%.0f"
+      },
+      "defaults": {
+        "mouse_vertical": "100"
+      }
+    },
+    {
       "id": "mouse_invert_y",
       "label": "Invert mouse",
       "group": "Controls",
@@ -550,6 +762,114 @@
       ],
       "defaults": {
         "mouse_invert_y": "false"
+      }
+    },
+    {
+      "id": "stick_sensitivity",
+      "label": "Controller sensitivity",
+      "group": "Controls",
+      "help": "Campaign and co-op, looking around. 100 is the game's own.",
+      "slider": {
+        "key": "stick_sensitivity",
+        "min": 10,
+        "max": 400,
+        "step": 10,
+        "format": "%.0f%%"
+      },
+      "defaults": {
+        "stick_sensitivity": "100"
+      }
+    },
+    {
+      "id": "show_hud",
+      "label": "HUD",
+      "group": "Game",
+      "help": "Campaign and co-op. F9 changes it while playing.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "show_hud": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "show_hud": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "show_hud": "true"
+      }
+    },
+    {
+      "id": "goggle_border",
+      "label": "Goggle border",
+      "group": "Game",
+      "help": "Campaign and co-op, the rim around the vision modes.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "goggle_border": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "goggle_border": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "goggle_border": "true"
+      }
+    },
+    {
+      "id": "random_lock_combinations",
+      "label": "Random lock combinations",
+      "group": "Game",
+      "help": "A lock wants other moves each time it is picked.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "random_lock_combinations": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "random_lock_combinations": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "random_lock_combinations": "true"
+      }
+    },
+    {
+      "id": "unlock_all_missions",
+      "label": "Unlock all missions",
+      "group": "Game",
+      "help": "Lists every mission under Load Game. The profile keeps its own.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "unlock_all_missions": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "unlock_all_missions": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "unlock_all_missions": "false"
       }
     },
     {

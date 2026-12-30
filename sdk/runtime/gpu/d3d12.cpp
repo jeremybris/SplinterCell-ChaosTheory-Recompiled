@@ -202,9 +202,9 @@ D3D12_SHADER_RESOURCE_VIEW_DESC PictureViewDesc(const Pic* p) {
 
 // by PassBlend
 constexpr D3D12_BLEND kPassSrc[] = {D3D12_BLEND_ONE, D3D12_BLEND_ONE, D3D12_BLEND_SRC_ALPHA, D3D12_BLEND_ZERO,
-                                    D3D12_BLEND_ONE};
+                                    D3D12_BLEND_ONE, D3D12_BLEND_ONE};
 constexpr D3D12_BLEND kPassDest[] = {D3D12_BLEND_ZERO, D3D12_BLEND_INV_SRC_ALPHA, D3D12_BLEND_INV_SRC_ALPHA,
-                                     D3D12_BLEND_SRC_COLOR, D3D12_BLEND_ONE};
+                                     D3D12_BLEND_SRC_COLOR, D3D12_BLEND_ONE, D3D12_BLEND_ZERO};
 
 struct Tex {
     ComPtr<ID3D12Resource> res;
@@ -1545,7 +1545,8 @@ ID3D12PipelineState* D3D12Backend::EnsurePassPipeline(const PassInfo& p, DXGI_FO
     if (!vs || !ps) return nullptr;
     D3D12_GRAPHICS_PIPELINE_STATE_DESC d = FullScreenPipelineDesc(vs, ps, rtv, samples);
     auto& b = d.BlendState.RenderTarget[0];
-    b.BlendEnable = p.blend != PassBlend::None;
+    b.BlendEnable = p.blend != PassBlend::None && p.blend != PassBlend::AlphaOnly;
+    if (p.blend == PassBlend::AlphaOnly) b.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALPHA;
     b.SrcBlend = kPassSrc[size_t(p.blend)];
     b.DestBlend = kPassDest[size_t(p.blend)];
     b.SrcBlendAlpha = D3D12_BLEND_ZERO;
