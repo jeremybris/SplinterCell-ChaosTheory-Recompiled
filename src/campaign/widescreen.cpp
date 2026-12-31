@@ -86,3 +86,11 @@ X86_FUNC(sub_0021506A) {
     if (R32(ctx.ecx + 0x20) && R32(ctx.ecx + 0x18) == 5) wide::Tiles(R32(ctx.ecx + 0xB4), R32(ctx.ecx + 0xB8));
     __imp__sub_0021506A(ctx, base);
 }
+
+// the rifle scope's circle, outside of which the view is blurred: (the view's width, its height). A texture laid over the
+// whole view, larger the narrower that is; at 16:9 it was an oval that reached past the ring at both sides
+X86_EXTERN_FUNC(__imp__sub_0026EAEB);
+X86_FUNC(sub_0026EAEB) {
+    if (wide::Frame()) W32(ctx.esp + 4, uint32_t(float(R32(ctx.esp + 4)) * wide::kWiden + 0.5f));
+    __imp__sub_0026EAEB(ctx, base);
+}
