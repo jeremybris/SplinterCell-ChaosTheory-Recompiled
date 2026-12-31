@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <mutex>
 #include <string>
@@ -151,6 +152,10 @@ uint32_t FramesPerTitleFrame();  // pictures to show for each: more than 1 where
 // the title loads while another of its threads draws the loading screen, which the frame rate cap then leaves alone:
 // loading would wait for it. Set before the first frame
 extern bool g_uncapped_loading;
+inline bool Quiet() {  // XBE_NO_ACTIVATE: a test run, which must not take the front from what the player is doing
+    static const bool quiet = std::getenv("XBE_NO_ACTIVATE") != nullptr;
+    return quiet;
+}
 void WaitForFocus();  // the title's thread, before a present: pause_on_focus_loss
 
 }  // namespace app

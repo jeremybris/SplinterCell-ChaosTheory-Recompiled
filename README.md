@@ -158,13 +158,15 @@ In Versus the same keys press the same buttons of the controller, and R interact
 
 Install Visual Studio 2022 with **Desktop development with C++**, **C++ Clang tools for Windows** and **C++ CMake tools for Windows**. Put `default.xbe`, `sc3.xbe` and `sc3_adv.xbe` in `assets`, then run `tools\build.bat`. `tools\build-lowprio.bat <jobs> [targets]` does the same at low priority.
 
-`release.bat v0.1.0` packs a release (needs [7-Zip](https://www.7-zip.org)), with no game code in the zip. The game's files and everything made from them are kept out of this repository.
+`release.bat v0.1.0` packs a release (needs [7-Zip](https://www.7-zip.org)), with no game code in the zip. The game's files and everything made from them are kept out of this repository. `src/*/shader_list.inc` lists how each program was seen to draw, as settings and hashes without any of its shaders, so that they are built from your own disc image while the game starts and not in the middle of play.
 
 Do not run `tools\symbols.bat` again: the configs may have been completed by hand.
 
 ## Testing
 
 `bash tools/test.sh <name> <seconds,...> [level] [input script]` runs a separate copy and saves frames to `analysis/`. Input scripts are lines of `<from> <to> <NAME>`, see `src/common/pad_input.cpp`.
+
+`tools/shader_list.sh` records the kinds of draw each program makes, for those lists. The notes at its top list the options.
 
 ## Credits
 

@@ -1,5 +1,7 @@
 // QUIT GAME, a last row on the game mode screen and in the main menu: ends the program as closing its window does.
 // Above it in the main menu, LAST CHECKPOINT while the profile has one.
+#include <cstdlib>
+
 #include "app/app.h"
 #include "campaign/checkpoint.h"
 #include "common/recomp_menu.h"
@@ -83,10 +85,13 @@ X86_FUNC(sub_00145A10) {
 X86_EXTERN_FUNC(__imp__sub_001457B3);
 X86_FUNC(sub_001457B3) {
     if (Chosen(R32(ctx.esp + 4), g_main)) Quit();
-    if (Chosen(R32(ctx.esp + 4), g_checkpoint)) {
+    const char* level = std::getenv("CT_LEVEL");  // for tests: any row starts that map
+    const bool test = level && *level;
+    if (test || Chosen(R32(ctx.esp + 4), g_checkpoint)) {
         const X86Context kept = ctx;
         ctx.esp = (ctx.esp - 0x40) & ~0xFu;
-        checkpoint::Continue(ctx, R32(kept.ecx + 8));
+        if (test) checkpoint::Travel(ctx, R32(kept.ecx + 8), level);
+        else checkpoint::Continue(ctx, R32(kept.ecx + 8));
         ctx = kept;
     }
     __imp__sub_001457B3(ctx, base);

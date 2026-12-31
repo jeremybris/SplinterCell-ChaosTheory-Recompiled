@@ -259,18 +259,23 @@ bool checkpoint::Continue(X86Context& ctx, uint32_t menus) {
         LOGE("checkpoint: could not read the kept one");
         return false;
     }
+    LOGR("checkpoint: starting the one in %s", head.map);
+    return Travel(ctx, menus, head.map, " SAVEGAME=\"" + std::string(kScratch) + "\"");
+}
+
+// a mission by its map, from the menus; save: where in it, or nothing
+bool checkpoint::Travel(X86Context& ctx, uint32_t menus, const std::string& map, const std::string& save) {
     ctx.ecx = R32(menus + 4);
     const uint32_t engine = ctx.ecx ? CallGuest(ctx, 0x1C394F, {}) : 0;
     if (!engine) return false;
     const uint32_t page = G<uint8_t>(R32(R32(R32(R32(engine + 0x44) + 0x2C)) + 0x6C) + 0x44);
     std::u16string command;
-    for (const char c : "TRAVEL MAPNAME=" + std::string(head.map) + "?MENUPAGE=" + std::to_string(page) + "?PLAYER1=") command += char16_t(c);
+    for (const char c : "TRAVEL MAPNAME=" + map + "?MENUPAGE=" + std::to_string(page) + "?PLAYER1=") command += char16_t(c);
     command += String(menus + kProfile);
-    for (const char c : " SAVEGAME=\"" + std::string(kScratch) + "\"") command += char16_t(c);
+    for (const char c : save) command += char16_t(c);
     static const uint32_t text = mem::AllocSystem(2048);
     if (command.size() >= 1024) return false;
     std::memcpy(&G<uint16_t>(text), command.c_str(), command.size() * 2 + 2);
-    LOGR("checkpoint: starting the one in %s", head.map);
     ctx.ecx = engine + 0x28;
     CallGuest(ctx, R32(R32(engine + 0x28)), {text, R32(0x527CDC)});  // the engine's console
     return true;

@@ -8,7 +8,7 @@ if [ -z "$NOBUILD" ]; then
   MSYS_NO_PATHCONV=1 cmd /c "tools\\build.bat -j 6" > analysis/build.log 2>&1
   tail -1 analysis/build.log | grep -q "BUILD OK" || { grep -n -A4 "error:" analysis/build.log | head -40; exit 1; }
 fi
-args=(-At "$2" -Name "$1" -Verbose2); [ -n "$WINDOW" ] && args+=(-Window); [ -n "$3" ] && args+=(-Level "$3"); [ -n "$4" ] && args+=(-Script "$4"); O=out/build/release; [ -n "$SLOT" ] && args+=(-Slot "$SLOT") && O=out/sweep/$SLOT; [ -n "$SIZE" ] && args+=(-Size "$SIZE"); [ -n "$SETTINGS" ] && args+=(-Set "$SETTINGS"); [ -n "$RENDERER" ] && args+=(-Renderer "$RENDERER")
+args=(-At "$2" -Exe "${EXE:-SplinterCellCT}" -Name "$1" -Verbose2); [ -n "$WINDOW" ] && args+=(-Window); [ -n "$3" ] && args+=(-Level "$3"); [ -n "$4" ] && args+=(-Script "$4"); O=out/build/release; [ -n "$SLOT" ] && args+=(-Slot "$SLOT") && O=out/sweep/$SLOT; [ -n "$SIZE" ] && args+=(-Size "$SIZE"); [ -n "$SETTINGS" ] && args+=(-Set "$SETTINGS"); [ -n "$RENDERER" ] && args+=(-Renderer "$RENDERER")
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/capture.ps1 "${args[@]}" | grep -v saved
 f=(); for t in ${2//,/ }; do [ -f "analysis/$1-$t.png" ] && f+=("analysis/$1-$t.png"); done
 [ ${#f[@]} -gt 0 ] && python -P tools/sheet.py "analysis/$1.png" "${f[@]}"
